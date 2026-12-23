@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-Click Storefront · WhatsApp & Bizum Orders</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2434;
+      --text: #f3f6fc;
+      --muted: #9aa7bd;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --bizum: #00b2a9;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #162235 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 23, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .nav-wrap {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #3b82f6);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button {
+      cursor: pointer; border: none; font-family: inherit;
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .btn-cart {
+      background: var(--accent); color: #042217;
+      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-cart:hover { background: var(--accent-hover); color: #fff; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between; margin-bottom: 24px;
+    }
+    .search-box {
+      flex: 1 1 260px; max-width: 420px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; color: var(--text); font-size: 0.95rem;
+    }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-pill {
+      background: var(--surface); color: var(--muted);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .cat-pill.active { background: var(--accent); color: #042217; border-color: transparent; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .card-emoji {
+      width: 54px; height: 54px; border-radius: 14px;
+      background: var(--surface-2); display: grid; place-items: center; font-size: 28px;
+    }
+    .card-cat { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+    .card h3 { font-size: 1.05rem; margin: 4px 0; }
+    .card p { font-size: 0.85rem; color: var(--muted); }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+    .price { font-size: 1.15rem; font-weight: 800; }
+    .btn-add {
+      background: var(--surface-2); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; font-size: 0.85rem;
+      border: 1px solid var(--border);
+    }
+    .btn-add:hover { background: var(--accent); color: #042217; }
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; justify-content: flex-end; z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%; max-width: 420px; background: var(--surface);
+      height: 100%; padding: 22px; display: flex; flex-direction: column;
+      border-left: 1px solid var(--border); overflow-y: auto;
+    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .cart-items { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .cart-row {
+      background: var(--surface-2); padding: 12px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--surface); color: var(--text); font-weight: 700;
+    }
+    .summary { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; display: grid; gap: 10px; }
+    .input-field {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 0.9rem;
+    }
+    .btn-wa {
+      background: #25d366; color: #052e16; font-weight: 800;
+      padding: 13px; border-radius: 12px; font-size: 0.95rem; text-align: center;
+    }
+    .btn-bizum {
+      background: var(--bizum); color: #032624; font-weight: 800;
+      padding: 11px; border-radius: 12px; font-size: 0.9rem;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; place-items: center; z-index: 60; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 520px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
+      display: grid; gap: 12px; max-height: 90vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #042217; font-weight: 700;
+      padding: 10px 18px; border-radius: 999px; display: none; z-index: 80;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="brand-badge" id="brandInitial">EC</div>
+        <div>
+          <h1 id="shopName">Panadería & Café La Brisa</h1>
+          <p id="shopTagline">Pedidos directos sin comisiones · Entrega o recogida</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-ghost" id="btnLang">EN / ES</button>
+        <button class="btn-ghost" id="btnOpenConfig">Configurar Negocio</button>
+        <button class="btn-cart" id="btnOpenCart"><span id="lblCart">Carrito</span> (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <input type="search" id="searchInput" class="search-box" placeholder="Buscar productos o servicios..." />
+      <div class="cats" id="categoryTabs"></div>
+    </div>
+    <section class="grid" id="productGrid"></section>
+  </main>
+
+  <div class="drawer-backdrop" id="cartBackdrop">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <h2 id="lblYourOrder">Tu Pedido</h2>
+        <button class="btn-ghost" id="btnCloseCart">Cerrar</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="summary">
+        <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800;">
+          <span id="lblTotal">Total</span>
+          <span id="cartTotal">0,00 €</span>
+        </div>
+        <input type="text" id="customerName" class="input-field" placeholder="Tu nombre (ej. Laura)" />
+        <input type="text" id="customerNote" class="input-field" placeholder="Dirección o hora de recogida" />
+        <button class="btn-wa" id="btnSendWhatsApp">Enviar Pedido por WhatsApp</button>
+        <button class="btn-bizum" id="btnCopyBizum">Copiar Bizum del Comercio</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="configBackdrop">
+    <div class="modal">
+      <div class="drawer-head" style="margin-bottom:4px;">
+        <h2 id="lblCfgTitle">Configurador Rápido de Cliente</h2>
+        <button class="btn-ghost" id="btnCloseConfig">Cerrar</button>
+      </div>
+      <label style="font-size:0.82rem;color:var(--muted);" id="lblCfgName">Nombre del negocio</label>
+      <input type="text" id="cfgName" class="input-field" />
+      <label style="font-size:0.82rem;color:var(--muted);" id="lblCfgTag">Subtítulo / promesa</label>
+      <input type="text" id="cfgTagline" class="input-field" />
+      <label style="font-size:0.82rem;color:var(--muted);" id="lblCfgWa">WhatsApp (con prefijo, ej. 34600112233)</label>
+      <input type="text" id="cfgWhatsapp" class="input-field" />
+      <label style="font-size:0.82rem;color:var(--muted);" id="lblCfgBiz">Teléfono Bizum / Pago Instantáneo</label>
+      <input type="text" id="cfgBizum" class="input-field" />
+      <button class="btn-cart" style="justify-content:center;" id="btnSaveConfig">Guardar Configuración</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const I18N = {
+      es: {
+        all: "Todos", add: "Añadir", config: "Configurar Negocio", cart: "Carrito",
+        search: "Buscar productos o servicios...", yourOrder: "Tu Pedido", close: "Cerrar",
+        empty: "Tu carrito está vacío.", namePh: "Tu nombre (ej. Laura)", notePh: "Dirección o hora de recogida",
+        sendWa: "Enviar Pedido por WhatsApp", copyBiz: "Copiar Bizum del Comercio",
+        cfgTitle: "Configurador Rápido de Cliente", cfgName: "Nombre del negocio",
+        cfgTag: "Subtítulo / promesa", cfgWa: "WhatsApp (con prefijo, ej. 34600112233)",
+        cfgBiz: "Teléfono Bizum / Pago Instantáneo", save: "Guardar Configuración",
+        added: "Añadido al pedido", saved: "Negocio actualizado", addFirst: "Añade algún producto primero",
+        each: "c/u"
+      },
+      en: {
+        all: "All", add: "Add", config: "Business Setup", cart: "Cart",
+        search: "Search products or services...", yourOrder: "Your Order", close: "Close",
+        empty: "Your cart is empty.", namePh: "Your name (e.g. Laura)", notePh: "Delivery address or pickup time",
+        sendWa: "Send Order via WhatsApp", copyBiz: "Copy Instant Pay / Bizum",
+        cfgTitle: "Quick Client Configurator", cfgName: "Business Name",
+        cfgTag: "Tagline / Promise", cfgWa: "WhatsApp (with country code, e.g. 34600112233)",
+        cfgBiz: "Instant Pay / Bizum Number", save: "Save Configuration",
+        added: "Added to order", saved: "Business updated", addFirst: "Add a product first",
+        each: "each"
+      }
+    };
+
+    const DEFAULT_CONFIG = {
+      name: "Panadería & Café La Brisa",
+      tagline: "Pedidos directos sin comisiones · Entrega o recogida",
+      whatsapp: "34600000000",
+      bizum: "600 000 000",
+      products: [
+        { id: 1, name: "Hogaza Masa Madre 800g", cat: "Panadería", price: 4.5, emoji: "🥖", desc: "Fermentación lenta 24h en horno de piedra." },
+        { id: 2, name: "Pack 4 Croissants Mantequilla", cat: "Bollería", price: 7.2, emoji: "🥐", desc: "Horneados cada mañana con mantequilla francesa." },
+        { id: 3, name: "Café Especialidad 250g", cat: "Café", price: 11.5, emoji: "☕", desc: "Tueste natural 100% arábica, notas de cacao." },
+        { id: 4, name: "Box Desayuno Completo", cat: "Packs", price: 18.0, emoji: "🎁", desc: "2 cafés, 2 croissants, zumo natural y tostadas." },
+        { id: 5, name: "Tarta de Queso Artesana", cat: "Postres", price: 24.0, emoji: "🍰", desc: "Cremosa al estilo tradicional, 6-8 raciones." },
+        { id: 6, name: "Focaccia Romero y Oliva", cat: "Panadería", price: 5.8, emoji: "🫒", desc: "Aceite de oliva virgen extra y sal en escamas." }
+      ]
+    };
+
+    let lang = localStorage.getItem("crisol_escaparate_lang") || "es";
+    let config = JSON.parse(localStorage.getItem("crisol_escaparate_cfg") || "null") || DEFAULT_CONFIG;
+    let cart = JSON.parse(localStorage.getItem("crisol_escaparate_cart") || "[]");
+    let activeCat = "ALL";
+
+    const t = (k) => I18N[lang][k];
+    const fmt = (n) => n.toFixed(2).replace(".", ",") + " €";
+    const showToast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    };
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.getElementById("btnOpenConfig").textContent = t("config");
+      document.getElementById("lblCart").textContent = t("cart");
+      document.getElementById("searchInput").placeholder = t("search");
+      document.getElementById("lblYourOrder").textContent = t("yourOrder");
+      document.getElementById("btnCloseCart").textContent = t("close");
+      document.getElementById("btnCloseConfig").textContent = t("close");
+      document.getElementById("customerName").placeholder = t("namePh");
+      document.getElementById("customerNote").placeholder = t("notePh");
+      document.getElementById("btnSendWhatsApp").textContent = t("sendWa");
+      document.getElementById("btnCopyBizum").textContent = t("copyBiz");
+      document.getElementById("lblCfgTitle").textContent = t("cfgTitle");
+      document.getElementById("lblCfgName").textContent = t("cfgName");
+      document.getElementById("lblCfgTag").textContent = t("cfgTag");
+      document.getElementById("lblCfgWa").textContent = t("cfgWa");
+      document.getElementById("lblCfgBiz").textContent = t("cfgBiz");
+      document.getElementById("btnSaveConfig").textContent = t("save");
+      renderCategories();
+      renderProducts();
+      renderCart();
+    }
+
+    function renderBrand() {
+      document.getElementById("shopName").textContent = config.name;
+      document.getElementById("shopTagline").textContent = config.tagline;
+      document.getElementById("brandInitial").textContent = config.name.slice(0, 2).toUpperCase();
+    }
+
+    function renderCategories() {
+      const cats = ["ALL", ...new Set(config.products.map(p => p.cat))];
+      const el = document.getElementById("categoryTabs");
+      el.innerHTML = cats.map(c => `<button class="cat-pill ${c === activeCat ? "active" : ""}" data-cat="${c}">${c === "ALL" ? t("all") : c}</button>`).join("");
+      el.querySelectorAll("button").forEach(b => b.onclick = () => {
+        activeCat = b.dataset.cat;
+        renderCategories();
+        renderProducts();
+      });
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = config.products.filter(p =>
+        (activeCat === "ALL" || p.cat === activeCat) &&
+        (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
+      );
+      document.getElementById("productGrid").innerHTML = filtered.map(p => `
+        <article class="card">
+          <div>
+            <div class="card-emoji">${p.emoji}</div>
+            <div style="margin-top:12px;">
+              <span class="card-cat">${p.cat}</span>
+              <h3>${p.name}</h3>
+              <p>${p.desc}</p>
+            </div>
+          </div>
+          <div class="card-foot">
+            <span class="price">${fmt(p.price)}</span>
+            <button class="btn-add" onclick="addToCart(${p.id})">${t("add")}</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.addToCart = (id) => {
+      const item = cart.find(i => i.id === id);
+      if (item) item.qty += 1;
+      else {
+        const p = config.products.find(x => x.id === id);
+        if (p) cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      }
+      saveCart();
+      showToast(t("added"));
+    };
+
+    window.changeQty = (id, delta) => {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      saveCart();
+    };
+
+    function saveCart() {
+      localStorage.setItem("crisol_escaparate_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = fmt(total);
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = `<p style="color:var(--muted);">${t("empty")}</p>`;
+        return;
+      }
+      box.innerHTML = cart.map(i => `
+        <div class="cart-row">
+          <div>
+            <div style="font-weight:700;font-size:0.92rem;">${i.name}</div>
+            <div style="color:var(--muted);font-size:0.82rem;">${fmt(i.price)} ${t("each")}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(${i.id}, -1)">-</button>
+            <span>${i.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btnLang").onclick = () => {
+      lang = lang === "es" ? "en" : "es";
+      localStorage.setItem("crisol_escaparate_lang", lang);
+      applyLang();
+    };
+    document.getElementById("searchInput").oninput = renderProducts;
+    document.getElementById("btnOpenCart").onclick = () => document.getElementById("cartBackdrop").classList.add("open");
+    document.getElementById("btnCloseCart").onclick = () => document.getElementById("cartBackdrop").classList.remove("open");
+
+    document.getElementById("btnOpenConfig").onclick = () => {
+      document.getElementById("cfgName").value = config.name;
+      document.getElementById("cfgTagline").value = config.tagline;
+      document.getElementById("cfgWhatsapp").value = config.whatsapp;
+      document.getElementById("cfgBizum").value = config.bizum;
+      document.getElementById("configBackdrop").classList.add("open");
+    };
+    document.getElementById("btnCloseConfig").onclick = () => document.getElementById("configBackdrop").classList.remove("open");
+    document.getElementById("btnSaveConfig").onclick = () => {
+      config.name = document.getElementById("cfgName").value.trim() || config.name;
+      config.tagline = document.getElementById("cfgTagline").value.trim() || config.tagline;
+      config.whatsapp = document.getElementById("cfgWhatsapp").value.replace(/\D/g, "") || config.whatsapp;
+      config.bizum = document.getElementById("cfgBizum").value.trim() || config.bizum;
+      localStorage.setItem("crisol_escaparate_cfg", JSON.stringify(config));
+      renderBrand();
+      document.getElementById("configBackdrop").classList.remove("open");
+      showToast(t("saved"));
+    };
+
+    document.getElementById("btnSendWhatsApp").onclick = () => {
+      if (!cart.length) return showToast(t("addFirst"));
+      const name = document.getElementById("customerName").value.trim() || "Cliente";
+      const note = document.getElementById("customerNote").value.trim() || "A confirmar";
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const lines = cart.map(i => `• ${i.qty}x ${i.name} (${fmt(i.price * i.qty)})`).join("\n");
+      const msg = `${config.name} - ${name}\n${lines}\nTotal: ${fmt(total)}\nNote: ${note}`;
+      window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    document.getElementById("btnCopyBizum").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(config.bizum);
+        showToast("Bizum: " + config.bizum);
+      } catch {
+        showToast("Bizum: " + config.bizum);
+      }
+    };
+
+    renderBrand();
+    applyLang();
+  </script>
+</body>
+</html>
