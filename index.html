@@ -3,158 +3,220 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1-Click Storefront · WhatsApp & Bizum Orders</title>
+  <title>Crisol Storefront · Escaparate 1-Click</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --surface-2: #1b2434;
-      --text: #f3f6fc;
-      --muted: #9aa7bd;
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --bizum: #00b2a9;
-      --border: rgba(255, 255, 255, 0.08);
-      --radius: 16px;
+      --bg: #07090f;
+      --surface: rgba(19, 25, 40, 0.78);
+      --surface-solid: #121827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #ec4899;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    body.theme-neon {
+      --accent: #00f5d4;
+      --accent-2: #7b2cbf;
+      --accent-glow: rgba(0, 245, 212, 0.35);
+    }
+    body.theme-editorial {
+      --bg: #120d0a;
+      --surface: rgba(34, 24, 18, 0.82);
+      --surface-solid: #221812;
+      --accent: #fb7185;
+      --accent-2: #f59e0b;
+      --accent-glow: rgba(251, 113, 133, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, #162235 0%, var(--bg) 55%);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 15%, var(--accent-glow), transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(236, 72, 153, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.18), transparent 50%);
+      animation: floatBg 12s ease-in-out infinite alternate;
+    }
+    @keyframes floatBg {
+      0% { transform: scale(1) translateY(0px); }
+      100% { transform: scale(1.06) translateY(-14px); }
     }
     header {
       position: sticky; top: 0; z-index: 30;
-      backdrop-filter: blur(14px);
-      background: rgba(11, 15, 23, 0.85);
+      backdrop-filter: blur(18px);
+      background: rgba(7, 9, 15, 0.72);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 20px;
     }
     .nav-wrap {
-      max-width: 1120px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      flex-wrap: wrap;
+      max-width: 1180px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #3b82f6);
-      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #07090f;
+      box-shadow: 0 8px 24px var(--accent-glow);
     }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; }
-    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
     .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    button {
-      cursor: pointer; border: none; font-family: inherit;
-      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
-    }
-    button:active { transform: scale(0.97); }
+    button { cursor: pointer; border: none; font-family: inherit; transition: all 0.2s cubic-bezier(.22,1,.36,1); }
+    button:active { transform: scale(0.96); }
     .btn-ghost {
-      background: var(--surface-2); color: var(--text);
-      padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+      background: rgba(255,255,255,0.06); color: var(--text);
+      padding: 9px 13px; border-radius: 11px; font-size: 0.82rem; font-weight: 600;
       border: 1px solid var(--border);
     }
+    .btn-ghost:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); }
     .btn-cart {
-      background: var(--accent); color: #042217;
-      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
-      display: flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07090f; padding: 10px 18px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 8px 24px var(--accent-glow);
     }
-    .btn-cart:hover { background: var(--accent-hover); color: #fff; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px; }
-    .controls {
-      display: flex; flex-wrap: wrap; gap: 12px;
-      align-items: center; justify-content: space-between; margin-bottom: 24px;
+    .btn-cart:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 90px; }
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+      border: 1px solid var(--border); border-radius: 24px;
+      padding: 28px; margin-bottom: 26px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(16, 185, 129, 0.16); color: #34d399;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid rgba(52, 211, 153, 0.3); margin-bottom: 10px;
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.4); } }
+    .hero h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.15; }
+    .hero h2 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { color: var(--muted); margin-top: 8px; max-width: 560px; font-size: 0.95rem; }
+    .theme-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .theme-btn {
+      padding: 8px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
+    }
+    .theme-btn.active { border-color: var(--accent); background: rgba(255,255,255,0.14); }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
     .search-box {
-      flex: 1 1 260px; max-width: 420px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 14px; color: var(--text); font-size: 0.95rem;
+      flex: 1 1 260px; max-width: 400px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 15px; color: var(--text); font-size: 0.95rem; backdrop-filter: blur(10px);
     }
     .cats { display: flex; gap: 8px; flex-wrap: wrap; }
     .cat-pill {
-      background: var(--surface); color: var(--muted);
-      padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
-      border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); padding: 8px 15px; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 700; border: 1px solid var(--border);
     }
-    .cat-pill.active { background: var(--accent); color: #042217; border-color: transparent; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px;
+    .cat-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07090f; border-color: transparent; box-shadow: 0 4px 16px var(--accent-glow);
     }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 20px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      position: relative; background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      transition: transform 0.25s cubic-bezier(.22,1,.36,1), border-color 0.25s, box-shadow 0.25s;
     }
-    .card-emoji {
-      width: 54px; height: 54px; border-radius: 14px;
-      background: var(--surface-2); display: grid; place-items: center; font-size: 28px;
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 0 24px var(--accent-glow);
     }
-    .card-cat { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
-    .card h3 { font-size: 1.05rem; margin: 4px 0; }
+    .card-badge {
+      position: absolute; top: 14px; right: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07090f; font-size: 0.68rem; font-weight: 900; padding: 4px 9px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .card-visual {
+      height: 110px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.06);
+      display: grid; place-items: center; font-size: 48px;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.25);
+    }
+    .card-cat { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 800; }
+    .card h3 { font-size: 1.08rem; font-weight: 800; margin: 4px 0; }
     .card p { font-size: 0.85rem; color: var(--muted); }
-    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
-    .price { font-size: 1.15rem; font-weight: 800; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .price-wrap { display: flex; align-items: baseline; gap: 6px; }
+    .price { font-size: 1.25rem; font-weight: 900; }
+    .old-price { font-size: 0.82rem; color: var(--muted); text-decoration: line-through; }
     .btn-add {
-      background: var(--surface-2); color: var(--text);
-      padding: 8px 14px; border-radius: 10px; font-weight: 600; font-size: 0.85rem;
-      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.09); color: var(--text); padding: 9px 15px; border-radius: 11px;
+      font-weight: 700; font-size: 0.85rem; border: 1px solid var(--border);
     }
-    .btn-add:hover { background: var(--accent); color: #042217; }
+    .btn-add:hover { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #07090f; border-color: transparent; }
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(4px);
       display: none; justify-content: flex-end; z-index: 50;
     }
     .drawer-backdrop.open { display: flex; }
     .drawer {
-      width: 100%; max-width: 420px; background: var(--surface);
-      height: 100%; padding: 22px; display: flex; flex-direction: column;
+      width: 100%; max-width: 430px; background: var(--surface-solid);
+      height: 100%; padding: 24px; display: flex; flex-direction: column;
       border-left: 1px solid var(--border); overflow-y: auto;
     }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
     .cart-items { flex: 1; display: flex; flex-direction: column; gap: 12px; }
     .cart-row {
-      background: var(--surface-2); padding: 12px; border-radius: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      padding: 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .qty-ctrl { display: flex; align-items: center; gap: 8px; }
-    .qty-btn {
-      width: 28px; height: 28px; border-radius: 8px;
-      background: var(--surface); color: var(--text); font-weight: 700;
-    }
+    .qty-btn { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,0.1); color: var(--text); font-weight: 800; }
     .summary { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; display: grid; gap: 10px; }
     .input-field {
-      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      width: 100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 0.9rem;
     }
     .btn-wa {
-      background: #25d366; color: #052e16; font-weight: 800;
-      padding: 13px; border-radius: 12px; font-size: 0.95rem; text-align: center;
+      background: linear-gradient(135deg, #25d366, #10b981); color: #042217;
+      font-weight: 900; padding: 13px; border-radius: 12px; font-size: 0.95rem;
     }
     .btn-bizum {
-      background: var(--bizum); color: #032624; font-weight: 800;
-      padding: 11px; border-radius: 12px; font-size: 0.9rem;
+      background: linear-gradient(135deg, #00b2a9, #06b6d4); color: #032624;
+      font-weight: 900; padding: 11px; border-radius: 12px; font-size: 0.9rem;
     }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
       display: none; place-items: center; z-index: 60; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      width: 100%; max-width: 520px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
+      width: 100%; max-width: 520px; background: var(--surface-solid);
+      border: 1px solid var(--border); border-radius: 20px; padding: 24px;
       display: grid; gap: 12px; max-height: 90vh; overflow-y: auto;
     }
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--accent); color: #042217; font-weight: 700;
-      padding: 10px 18px; border-radius: 999px; display: none; z-index: 80;
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #07090f;
+      font-weight: 800; padding: 10px 20px; border-radius: 999px; display: none; z-index: 80;
+      box-shadow: 0 10px 30px var(--accent-glow);
     }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
+  <div class="ambient-bg"></div>
   <header>
     <div class="nav-wrap">
       <div class="brand">
@@ -173,6 +235,22 @@
   </header>
 
   <main class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-tag"><span class="pulse-dot"></span> <span id="lblLive">Escaparate Interactivo 1-Click</span></div>
+        <h2 id="heroTitle">Pide en segundos y recibe <span>directo en WhatsApp</span></h2>
+        <p class="hero-sub" id="heroSub">Sin intermediarios ni comisiones. Elige tus productos, paga por Bizum o al recoger y confirma al instante.</p>
+      </div>
+      <div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;font-weight:700;" id="lblTheme">ESTILO VISUAL</div>
+        <div class="theme-pills">
+          <button class="theme-btn active" onclick="setTheme('gold', this)">Oro Crisol</button>
+          <button class="theme-btn" onclick="setTheme('neon', this)">Neón Urbano</button>
+          <button class="theme-btn" onclick="setTheme('editorial', this)">Artesanal</button>
+        </div>
+      </div>
+    </section>
+
     <div class="controls">
       <input type="search" id="searchInput" class="search-box" placeholder="Buscar productos o servicios..." />
       <div class="cats" id="categoryTabs"></div>
@@ -188,8 +266,8 @@
       </div>
       <div class="cart-items" id="cartItems"></div>
       <div class="summary">
-        <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800;">
-          <span id="lblTotal">Total</span>
+        <div style="display:flex;justify-content:space-between;font-size:1.15rem;font-weight:900;">
+          <span>Total</span>
           <span id="cartTotal">0,00 €</span>
         </div>
         <input type="text" id="customerName" class="input-field" placeholder="Tu nombre (ej. Laura)" />
@@ -223,7 +301,7 @@
   <script>
     const I18N = {
       es: {
-        all: "Todos", add: "Añadir", config: "Configurar Negocio", cart: "Carrito",
+        all: "Todos", add: "+ Añadir", config: "Configurar Negocio", cart: "Carrito",
         search: "Buscar productos o servicios...", yourOrder: "Tu Pedido", close: "Cerrar",
         empty: "Tu carrito está vacío.", namePh: "Tu nombre (ej. Laura)", notePh: "Dirección o hora de recogida",
         sendWa: "Enviar Pedido por WhatsApp", copyBiz: "Copiar Bizum del Comercio",
@@ -231,10 +309,13 @@
         cfgTag: "Subtítulo / promesa", cfgWa: "WhatsApp (con prefijo, ej. 34600112233)",
         cfgBiz: "Teléfono Bizum / Pago Instantáneo", save: "Guardar Configuración",
         added: "Añadido al pedido", saved: "Negocio actualizado", addFirst: "Añade algún producto primero",
-        each: "c/u"
+        each: "c/u", live: "Escaparate Interactivo 1-Click",
+        heroH: 'Pide en segundos y recibe <span>directo en WhatsApp</span>',
+        heroS: "Sin intermediarios ni comisiones. Elige tus productos, paga por Bizum o al recoger y confirma al instante.",
+        theme: "ESTILO VISUAL"
       },
       en: {
-        all: "All", add: "Add", config: "Business Setup", cart: "Cart",
+        all: "All", add: "+ Add", config: "Business Setup", cart: "Cart",
         search: "Search products or services...", yourOrder: "Your Order", close: "Close",
         empty: "Your cart is empty.", namePh: "Your name (e.g. Laura)", notePh: "Delivery address or pickup time",
         sendWa: "Send Order via WhatsApp", copyBiz: "Copy Instant Pay / Bizum",
@@ -242,7 +323,10 @@
         cfgTag: "Tagline / Promise", cfgWa: "WhatsApp (with country code, e.g. 34600112233)",
         cfgBiz: "Instant Pay / Bizum Number", save: "Save Configuration",
         added: "Added to order", saved: "Business updated", addFirst: "Add a product first",
-        each: "each"
+        each: "each", live: "1-Click Interactive Storefront",
+        heroH: 'Order in seconds, receive <span>straight on WhatsApp</span>',
+        heroS: "Zero middlemen, zero commissions. Pick items, pay via Instant Pay / Bizum, and confirm in 1 click.",
+        theme: "VISUAL STYLE"
       }
     };
 
@@ -252,12 +336,12 @@
       whatsapp: "34600000000",
       bizum: "600 000 000",
       products: [
-        { id: 1, name: "Hogaza Masa Madre 800g", cat: "Panadería", price: 4.5, emoji: "🥖", desc: "Fermentación lenta 24h en horno de piedra." },
-        { id: 2, name: "Pack 4 Croissants Mantequilla", cat: "Bollería", price: 7.2, emoji: "🥐", desc: "Horneados cada mañana con mantequilla francesa." },
-        { id: 3, name: "Café Especialidad 250g", cat: "Café", price: 11.5, emoji: "☕", desc: "Tueste natural 100% arábica, notas de cacao." },
-        { id: 4, name: "Box Desayuno Completo", cat: "Packs", price: 18.0, emoji: "🎁", desc: "2 cafés, 2 croissants, zumo natural y tostadas." },
-        { id: 5, name: "Tarta de Queso Artesana", cat: "Postres", price: 24.0, emoji: "🍰", desc: "Cremosa al estilo tradicional, 6-8 raciones." },
-        { id: 6, name: "Focaccia Romero y Oliva", cat: "Panadería", price: 5.8, emoji: "🫒", desc: "Aceite de oliva virgen extra y sal en escamas." }
+        { id: 1, name: "Hogaza Masa Madre 800g", cat: "Panadería", price: 4.5, oldPrice: 5.5, badge: "Top Ventas", emoji: "🥖", desc: "Fermentación lenta 24h en horno de piedra." },
+        { id: 2, name: "Pack 4 Croissants Mantequilla", cat: "Bollería", price: 7.2, oldPrice: 8.8, badge: "Recién hecho", emoji: "🥐", desc: "Horneados cada mañana con mantequilla francesa." },
+        { id: 3, name: "Café Especialidad 250g", cat: "Café", price: 11.5, oldPrice: null, badge: "100% Arábica", emoji: "☕", desc: "Tueste natural con notas de cacao y avellana." },
+        { id: 4, name: "Box Desayuno Completo", cat: "Packs", price: 18.0, oldPrice: 22.0, badge: "Oferta Pack", emoji: "🎁", desc: "2 cafés, 2 croissants, zumo natural y tostadas." },
+        { id: 5, name: "Tarta de Queso Artesana", cat: "Postres", price: 24.0, oldPrice: null, badge: "Edición Hoy", emoji: "🍰", desc: "Cremosa al estilo tradicional, 6-8 raciones." },
+        { id: 6, name: "Focaccia Romero y Oliva", cat: "Panadería", price: 5.8, oldPrice: null, badge: "Artesano", emoji: "🫒", desc: "Aceite de oliva virgen extra y sal en escamas." }
       ]
     };
 
@@ -273,6 +357,12 @@
       el.textContent = msg;
       el.classList.add("show");
       setTimeout(() => el.classList.remove("show"), 2200);
+    };
+
+    window.setTheme = (theme, btn) => {
+      document.body.className = theme === "gold" ? "" : "theme-" + theme;
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
     };
 
     function applyLang() {
@@ -293,6 +383,10 @@
       document.getElementById("lblCfgWa").textContent = t("cfgWa");
       document.getElementById("lblCfgBiz").textContent = t("cfgBiz");
       document.getElementById("btnSaveConfig").textContent = t("save");
+      document.getElementById("lblLive").textContent = t("live");
+      document.getElementById("heroTitle").innerHTML = t("heroH");
+      document.getElementById("heroSub").textContent = t("heroS");
+      document.getElementById("lblTheme").textContent = t("theme");
       renderCategories();
       renderProducts();
       renderCart();
@@ -323,16 +417,20 @@
       );
       document.getElementById("productGrid").innerHTML = filtered.map(p => `
         <article class="card">
+          ${p.badge ? `<span class="card-badge">${p.badge}</span>` : ""}
           <div>
-            <div class="card-emoji">${p.emoji}</div>
-            <div style="margin-top:12px;">
+            <div class="card-visual">${p.emoji}</div>
+            <div style="margin-top:14px;">
               <span class="card-cat">${p.cat}</span>
               <h3>${p.name}</h3>
               <p>${p.desc}</p>
             </div>
           </div>
           <div class="card-foot">
-            <span class="price">${fmt(p.price)}</span>
+            <div class="price-wrap">
+              <span class="price">${fmt(p.price)}</span>
+              ${p.oldPrice ? `<span class="old-price">${fmt(p.oldPrice)}</span>` : ""}
+            </div>
             <button class="btn-add" onclick="addToCart(${p.id})">${t("add")}</button>
           </div>
         </article>
